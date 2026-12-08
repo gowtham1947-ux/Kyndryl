@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>KaarTech AI Capability</title>
 <style>
 /*
@@ -1551,6 +1551,13 @@ ul.bl li::before{content:"";position:absolute;left:0;top:.45em;width:8px;height:
 .ptem b{font-size:18px}.ptem em{font-size:15px}
 .pteh{font-size:15px}
 .ptbar{font-size:22px}
+/* mobile */
+html,body{width:100%;position:fixed;inset:0;overscroll-behavior:none;touch-action:manipulation}
+#stage{position:fixed!important}
+#rot{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99;display:none;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:#1d1d1f;color:#fff;font-size:14px;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#rot svg{width:20px;height:20px}
+body.portrait #rot{display:flex}
+body.portrait{background:#f3f3f4}
 
 </style>
 </head>
@@ -1906,6 +1913,7 @@ ul.bl li::before{content:"";position:absolute;left:0;top:.45em;width:8px;height:
 <button class="nb" id="fs" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <button class="nb" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><span id="ctr"></span>
 <button class="nb" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div></footer>
+<div id="rot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M3 9a9 9 0 0 1 4-5M21 15a9 9 0 0 1-4 5"/></svg>Rotate your phone for the best view</div>
 <button class="cvfs" id="fs2" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
 
 </div>
@@ -2108,7 +2116,7 @@ try{
 /* ---------- deck engine ---------- */
 const stage=$('#stage');
 let rsT=0;
-function scale(){const iw=innerWidth,ih=innerHeight,s=Math.min(iw/1920,ih/1080);stage.style.width=(iw/s)+'px';stage.style.height=(ih/s)+'px';stage.style.transform=`translate(-50%,-50%) scale(${s})`;
+function scale(){const vv=window.visualViewport,iw=Math.min(document.documentElement.clientWidth||innerWidth,vv?vv.width:1e9),ih=Math.min(document.documentElement.clientHeight||innerHeight,vv?vv.height:1e9),s=Math.min(iw/1920,ih/1080),port=iw/ih<1.25;document.body.classList.toggle('portrait',iw<ih);stage.style.width=(port?1920:Math.min(iw/s,2400))+'px';stage.style.height=(port?1080:ih/s)+'px';stage.style.transform=`translate(-50%,-50%) scale(${s})`;
  clearTimeout(rsT);rsT=setTimeout(()=>{if(cur<0)return;fitAll();const id=S[cur].dataset.id;if(['guardian'].includes(id)&&HOOK[id]){const h=HOOK[id];h.leave();h.enter()}},250)}
 addEventListener('resize',scale);document.addEventListener('fullscreenchange',scale);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitAll()});
 const S=$$('.slide');
@@ -2134,7 +2142,7 @@ function go(n){n=Math.max(0,Math.min(S.length-1,n));if(n===cur)return;show(n)}
 window.go=go;
 $$('[data-go]').forEach(b=>b.onclick=e=>{e.stopPropagation();go(idx(b.dataset.go))});
 $('#ag').onclick=e=>{e.stopPropagation();go(idx('agenda'))};
-function fwd(){const h=HOOK[S[cur].dataset.id];if(h&&h.next&&h.next())return;go(cur===S.length-1?0:cur+1)}
+function fwd(){const h=HOOK[S[cur].dataset.id];if(h&&h.next&&h.next())return;if(cur<S.length-1)go(cur+1)}
 $('#next').onclick=fwd;
 $('#fs2').onclick=e=>{e.stopPropagation();$('#fs').click()};
 $('#fs').onclick=()=>{try{const d=document;if(d.fullscreenElement)d.exitFullscreen();else (d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen).call(d.documentElement)}catch(err){}};$('#prev').onclick=()=>go(cur-1);
